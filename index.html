@@ -84,10 +84,10 @@
                 <div class="glass-card">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="font-bold">Sales Trend</h3>
-                        <select id="chartTimeframe" onchange="updateCharts()" class="bg-[#0d1b2a] text-white p-1 rounded border border-gray-600 text-sm">
-                            <option value="days">Last 7 Days</option>
-                            <option value="months">Last 12 Months</option>
-                        </select>
+                       <select id="chartTimeframe" onchange="updateCharts()" class="bg-[#0d1b2a] text-white p-1 rounded border border-gray-600 text-sm">
+    <option value="days">Last 7 Days</option>
+    <option value="months" selected>Last 12 Months</option>
+                   </select>
                     </div>
                     <canvas id="salesTrendChart" height="200"></canvas>
                 </div>
