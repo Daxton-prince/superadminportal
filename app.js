@@ -354,7 +354,35 @@ window.generateReport = function() {
     document.getElementById('repReceived').innerText = dayStock.reduce((s, x) => s + Number(x.addedStock), 0);
     document.getElementById('reportResult').classList.remove('hidden');
 };
+// 11. Debt Modal Functions
+window.openDebtModal = function() {
+    const today = new Date().toDateString();
+    // Find all unpaid debt sales for today
+    const debtSales = allSales.filter(s => s.isDebt && !s.revoked && new Date(s.timestamp).toDateString() === today);
+    
+    const tbody = document.getElementById('debtListBody');
+    
+    if (debtSales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-500">No debts today</td></tr>`;
+    } else {
+        tbody.innerHTML = debtSales.map(s => {
+            const time = new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return `
+                <tr class="border-b border-gray-700 hover:bg-[#1a2c4a]">
+                    <td class="px-3 py-2 font-bold text-white">${s.customer || 'Unknown'}</td>
+                    <td class="px-3 py-2 text-xs text-gray-400">${time}</td>
+                    <td class="px-3 py-2 text-right font-bold text-orange-400">${Number(s.total).toFixed(2)}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    document.getElementById('debtModal').classList.remove('hidden');
+};
 
+window.closeDebtModal = function() {
+    document.getElementById('debtModal').classList.add('hidden');
+};
 // 10. Logout
 window.logout = function() {
     if (refreshInterval) clearInterval(refreshInterval);
