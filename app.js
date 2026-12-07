@@ -383,6 +383,22 @@ window.openDebtModal = function() {
 window.closeDebtModal = function() {
     document.getElementById('debtModal').classList.add('hidden');
 };
+async function fetchAllData() {
+    if (!currentShopHash) return;
+    console.log("Fetching data for shop:", currentShopHash); // 👈 DEBUG
+
+    try {
+        // Inventory
+        const invSnap = await getDoc(doc(db, "inventory", currentShopHash));
+        if (invSnap.exists()) {
+            console.log("Inventory data found:", invSnap.data()); // 👈 DEBUG
+            allProducts = invSnap.data().products || [];
+        } else {
+            console.log("❌ No inventory found for this shop hash"); // 👈 DEBUG
+            allProducts = [];
+        }
+
+        // ... (rest of the code)
 // 10. Logout
 window.logout = function() {
     if (refreshInterval) clearInterval(refreshInterval);
