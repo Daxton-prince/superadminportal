@@ -73,7 +73,9 @@
                 <div class="glass-card"><div class="stat-label">Out of Stock</div><div class="stat-value text-red-500" id="cardOutOfStock">0</div></div>
                 <div class="glass-card"><div class="stat-label">Items Sold Today</div><div class="stat-value text-purple-400" id="cardItemsSold">0</div></div>
                 <div class="glass-card"><div class="stat-label">Today's Expenses</div><div class="stat-value text-red-400" id="cardExpenses">KES 0</div></div>
-                <div class="glass-card"><div class="stat-label">Today's Debt</div><div class="stat-value text-orange-500" id="cardDebt">KES 0</div></div>
+              <div class="glass-card cursor-pointer hover:bg-[#1a2c4a]" onclick="openDebtModal()">
+    <div class="stat-label">Today's Debt (Click to view)</div>
+    <div class="stat-value text-orange-500" id="cardDebt">KES 0</div></div>
                 <div class="glass-card"><div class="stat-label">Revoked Sales</div><div class="stat-value text-gray-400" id="cardRevoked">0</div></div>
                 <div class="glass-card"><div class="stat-label">Expired Goods</div><div class="stat-value text-red-600" id="cardExpired">0</div></div>
                 <div class="glass-card"><div class="stat-label">Expiring Soon</div><div class="stat-value text-yellow-500" id="cardExpiring">0</div></div>
@@ -201,7 +203,29 @@
         </div>
 
     </div>
-
+    <!-- Debt Modal -->
+    <div id="debtModal" class="fixed inset-0 bg-black bg-opacity-70 hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg relative max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                <h3 class="text-xl font-bold text-orange-400">Debtors List (Mkopo)</h3>
+                <button onclick="closeDebtModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="overflow-y-auto flex-1">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-xs uppercase bg-[#0d1b2a] text-gray-400 sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2">Customer Name</th>
+                            <th class="px-3 py-2">Date</th>
+                            <th class="px-3 py-2 text-right">Amount (KES)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debtListBody">
+                        <!-- JS will fill this -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
     <script type="module" src="app.js"></script>
 </body>
 </html>
