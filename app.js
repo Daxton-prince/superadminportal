@@ -71,7 +71,11 @@ window.login = async function() {
             
             await fetchAllData();
             if (refreshInterval) clearInterval(refreshInterval);
-            refreshInterval = setInterval(fetchAllData, 5000); // Auto-refresh 5s
+            refreshInterval = setInterval(fetchAllData, 5000);
+            // 🚀 FORCE CHARTS TO RENDER ON INITIAL LOAD
+            setTimeout(() => {
+                updateCharts();
+            }, 500); // Auto-refresh 5s
         } else {
             showError("Invalid System ID or Email.");
         }
