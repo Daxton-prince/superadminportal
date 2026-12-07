@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
+    <title>Super Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -11,9 +11,9 @@
         .glass-card { background: #152743; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; }
         .stat-value { font-size: 24px; font-weight: bold; margin-top: 5px; }
         .stat-label { font-size: 12px; color: #8aa4c4; text-transform: uppercase; letter-spacing: 0.5px; }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0d1b2a; }
+        .nav-tab { cursor: pointer; padding: 10px 20px; border-bottom: 2px solid transparent; color: #8aa4c4; font-weight: bold; }
+        .nav-tab.active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-thumb { background: #1a5bbf; border-radius: 4px; }
     </style>
 </head>
@@ -22,7 +22,7 @@
     <!-- LOGIN SCREEN -->
     <div id="loginScreen" class="flex items-center justify-center min-h-[80vh]">
         <div class="glass-card w-full max-w-md p-8 relative">
-            <h1 class="text-2xl font-bold text-center text-blue-400 mb-2">Login</h1>
+            <h1 class="text-2xl font-bold text-center text-blue-400 mb-2">Super Admin Login</h1>
             <div class="mb-4">
                 <label class="block text-sm text-gray-400 mb-1">Email</label>
                 <input type="email" id="loginEmail" class="w-full p-3 rounded bg-[#0d1b2a] border border-gray-600 text-white">
@@ -33,8 +33,6 @@
             </div>
             <button onclick="login()" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition">Login</button>
             <p id="loginError" class="text-red-500 text-sm text-center mt-3 hidden"></p>
-            
-            <!-- TechByPrince Footer -->
             <p class="text-center text-xs text-gray-500 mt-8">Powered by TechByPrince Systems</p>
         </div>
     </div>
@@ -45,7 +43,6 @@
         <!-- Header -->
         <div class="flex justify-between items-center mb-6 bg-[#152743] p-4 rounded-xl border border-gray-700">
             <div class="flex items-center gap-4">
-                <!-- Logo will be replaced by Shop Name -->
                 <h1 class="text-2xl font-extrabold text-white tracking-wide" id="dashShopName">Loading...</h1>
                 <span class="text-xs bg-blue-900 text-blue-300 px-2 py-1 rounded" id="dashShopLocation">Location</span>
             </div>
@@ -57,132 +54,149 @@
             </div>
         </div>
 
-        <!-- 12 Summary Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
-            <div class="glass-card">
-                <div class="stat-label">Today's Sales</div>
-                <div class="stat-value text-green-400" id="cardTodaySales">KES 0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Stock Remaining</div>
-                <div class="stat-value text-blue-400" id="cardStock">0 pcs</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Stock Value</div>
-                <div class="stat-value text-yellow-400" id="cardStockValue">KES 0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Low Stock</div>
-                <div class="stat-value text-orange-400" id="cardLowStock">0 items</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Out of Stock</div>
-                <div class="stat-value text-red-500" id="cardOutOfStock">0 items</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Items Sold Today</div>
-                <div class="stat-value text-purple-400" id="cardItemsSold">0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Today's Expenses</div>
-                <div class="stat-value text-red-400" id="cardExpenses">KES 0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Today's Debt</div>
-                <div class="stat-value text-orange-500" id="cardDebt">KES 0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Revoked Sales</div>
-                <div class="stat-value text-gray-400" id="cardRevoked">0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Expired Goods</div>
-                <div class="stat-value text-red-600" id="cardExpired">0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Expiring Soon (30d)</div>
-                <div class="stat-value text-yellow-500" id="cardExpiring">0</div>
-            </div>
-            <div class="glass-card">
-                <div class="stat-label">Today's Profit</div>
-                <div class="stat-value text-green-500" id="cardProfit">KES 0</div>
-            </div>
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-gray-700 mb-6 overflow-x-auto">
+            <div class="nav-tab active" onclick="switchTab('overview', this)">Overview</div>
+            <div class="nav-tab" onclick="switchTab('all-sales', this)">All Sales</div>
+            <div class="nav-tab" onclick="switchTab('stock', this)">Inventory & History</div>
+            <div class="nav-tab" onclick="switchTab('audit', this)">Audit Log</div>
+            <div class="nav-tab" onclick="switchTab('system', this)">System & Security</div>
         </div>
 
-        <!-- Charts Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <div class="glass-card">
+        <!-- TAB: OVERVIEW -->
+        <div id="tab-overview">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                <div class="glass-card"><div class="stat-label">Today's Sales</div><div class="stat-value text-green-400" id="cardTodaySales">KES 0</div></div>
+                <div class="glass-card"><div class="stat-label">Stock Remaining</div><div class="stat-value text-blue-400" id="cardStock">0 pcs</div></div>
+                <div class="glass-card"><div class="stat-label">Stock Value</div><div class="stat-value text-yellow-400" id="cardStockValue">KES 0</div></div>
+                <div class="glass-card"><div class="stat-label">Low Stock</div><div class="stat-value text-orange-400" id="cardLowStock">0</div></div>
+                <div class="glass-card"><div class="stat-label">Out of Stock</div><div class="stat-value text-red-500" id="cardOutOfStock">0</div></div>
+                <div class="glass-card"><div class="stat-label">Items Sold Today</div><div class="stat-value text-purple-400" id="cardItemsSold">0</div></div>
+                <div class="glass-card"><div class="stat-label">Today's Expenses</div><div class="stat-value text-red-400" id="cardExpenses">KES 0</div></div>
+                <div class="glass-card"><div class="stat-label">Today's Debt</div><div class="stat-value text-orange-500" id="cardDebt">KES 0</div></div>
+                <div class="glass-card"><div class="stat-label">Revoked Sales</div><div class="stat-value text-gray-400" id="cardRevoked">0</div></div>
+                <div class="glass-card"><div class="stat-label">Expired Goods</div><div class="stat-value text-red-600" id="cardExpired">0</div></div>
+                <div class="glass-card"><div class="stat-label">Expiring Soon</div><div class="stat-value text-yellow-500" id="cardExpiring">0</div></div>
+                <div class="glass-card"><div class="stat-label">Today's Profit</div><div class="stat-value text-green-500" id="cardProfit">KES 0</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                <div class="glass-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold">Sales Trend</h3>
+                        <select id="chartTimeframe" onchange="updateCharts()" class="bg-[#0d1b2a] text-white p-1 rounded border border-gray-600 text-sm">
+                            <option value="days">Last 7 Days</option>
+                            <option value="months">Last 12 Months</option>
+                        </select>
+                    </div>
+                    <canvas id="salesTrendChart" height="200"></canvas>
+                </div>
+                <div class="glass-card">
+                    <h3 class="font-bold mb-4">Best Selling Products</h3>
+                    <canvas id="bestSellingChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Daily Report Picker -->
+            <div class="glass-card mb-10">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold">Sales Trend</h3>
-                    <select id="chartTimeframe" onchange="updateCharts()" class="bg-[#0d1b2a] text-white p-1 rounded border border-gray-600 text-sm">
-                        <option value="days">Last 7 Days</option>
-                        <option value="weeks">Last 4 Weeks</option>
-                        <option value="months">Last 12 Months</option>
-                    </select>
+                    <h3 class="font-bold text-lg">Historical Report</h3>
+                    <input type="date" id="reportDatePicker" onchange="generateReport()" class="bg-[#0d1b2a] text-white p-2 rounded border border-gray-600">
                 </div>
-                <canvas id="salesTrendChart" height="200"></canvas>
-            </div>
-            <div class="glass-card">
-                <h3 class="font-bold mb-4">Best Selling Products</h3>
-                <canvas id="bestSellingChart" height="200"></canvas>
+                <div id="reportResult" class="hidden">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div class="bg-[#0d1b2a] p-3 rounded"><div class="text-xs text-gray-400">Sales</div><div class="text-lg font-bold text-green-400" id="repSales">KES 0</div></div>
+                        <div class="bg-[#0d1b2a] p-3 rounded"><div class="text-xs text-gray-400">Expenses</div><div class="text-lg font-bold text-red-400" id="repExpenses">KES 0</div></div>
+                        <div class="bg-[#0d1b2a] p-3 rounded"><div class="text-xs text-gray-400">Profit</div><div class="text-lg font-bold text-blue-400" id="repProfit">KES 0</div></div>
+                        <div class="bg-[#0d1b2a] p-3 rounded"><div class="text-xs text-gray-400">Stock Received</div><div class="text-lg font-bold text-purple-400" id="repReceived">0</div></div>
+                    </div>
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">Print PDF</button>
+                </div>
             </div>
         </div>
 
-        <!-- Tables Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <!-- Recent Transactions -->
+        <!-- TAB: ALL SALES -->
+        <div id="tab-all-sales" class="hidden">
             <div class="glass-card">
-                <h3 class="font-bold mb-4">Recent Transactions</h3>
-                <div class="overflow-x-auto max-h-80">
+                <h3 class="font-bold mb-4 text-xl">Complete Sales History</h3>
+                <div class="overflow-x-auto max-h-[70vh]">
                     <table class="w-full text-left text-sm text-gray-300">
                         <thead class="text-xs uppercase bg-[#0d1b2a] text-gray-400 sticky top-0">
-                            <tr><th class="px-3 py-2">Time</th><th class="px-3 py-2">Items</th><th class="px-3 py-2 text-right">Total</th></tr>
+                            <tr><th>Date & Time</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th class="text-right">Total</th></tr>
                         </thead>
-                        <tbody id="recentTxBody"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Stock History -->
-            <div class="glass-card">
-                <h3 class="font-bold mb-4">Recent Stock Additions</h3>
-                <div class="overflow-x-auto max-h-80">
-                    <table class="w-full text-left text-sm text-gray-300">
-                        <thead class="text-xs uppercase bg-[#0d1b2a] text-gray-400 sticky top-0">
-                            <tr><th class="px-3 py-2">Product</th><th class="px-3 py-2">Supplier</th><th class="px-3 py-2 text-right">Added</th></tr>
-                        </thead>
-                        <tbody id="stockHistoryBody"></tbody>
+                        <tbody id="allSalesBody"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- Daily Report Picker -->
-        <div class="glass-card mb-10">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-lg">Historical Sales Report</h3>
-                <input type="date" id="reportDatePicker" onchange="generateReport()" class="bg-[#0d1b2a] text-white p-2 rounded border border-gray-600">
-            </div>
-            <div id="reportResult" class="hidden">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div class="bg-[#0d1b2a] p-3 rounded border border-gray-700">
-                        <div class="text-xs text-gray-400">Total Sales</div>
-                        <div class="text-lg font-bold text-green-400" id="repSales">KES 0</div>
-                    </div>
-                    <div class="bg-[#0d1b2a] p-3 rounded border border-gray-700">
-                        <div class="text-xs text-gray-400">Expenses</div>
-                        <div class="text-lg font-bold text-red-400" id="repExpenses">KES 0</div>
-                    </div>
-                    <div class="bg-[#0d1b2a] p-3 rounded border border-gray-700">
-                        <div class="text-xs text-gray-400">Profit</div>
-                        <div class="text-lg font-bold text-blue-400" id="repProfit">KES 0</div>
-                    </div>
-                    <div class="bg-[#0d1b2a] p-3 rounded border border-gray-700">
-                        <div class="text-xs text-gray-400">Items Received</div>
-                        <div class="text-lg font-bold text-purple-400" id="repReceived">0</div>
+        <!-- TAB: INVENTORY -->
+        <div id="tab-stock" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="glass-card">
+                    <h3 class="font-bold mb-4">Current Stock Levels</h3>
+                    <div class="overflow-x-auto max-h-[60vh]">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs uppercase bg-[#0d1b2a] sticky top-0"><tr><th>Product</th><th class="text-right">Stock</th></tr></thead>
+                            <tbody id="stockListBody"></tbody>
+                        </table>
                     </div>
                 </div>
-                <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">Print PDF Report</button>
+                <div class="glass-card">
+                    <h3 class="font-bold mb-4">Stock History (Received)</h3>
+                    <div class="overflow-x-auto max-h-[60vh]">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs uppercase bg-[#0d1b2a] sticky top-0"><tr><th>Product</th><th>Supplier</th><th class="text-right">Added</th></tr></thead>
+                            <tbody id="stockHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: AUDIT LOG -->
+        <div id="tab-audit" class="hidden">
+            <div class="glass-card">
+                <h3 class="font-bold mb-4 text-xl">System Audit Log</h3>
+                <p class="text-xs text-gray-400 mb-4">Every action taken on the POS is recorded here.</p>
+                <div class="overflow-x-auto max-h-[70vh]">
+                    <table class="w-full text-left text-sm text-gray-300">
+                        <thead class="text-xs uppercase bg-[#0d1b2a] text-gray-400 sticky top-0">
+                            <tr><th>Time</th><th>Action</th><th>Details</th><th>User</th></tr>
+                        </thead>
+                        <tbody id="auditLogBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: SYSTEM & SECURITY -->
+        <div id="tab-system" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass-card">
+                    <h3 class="font-bold mb-4">System Information</h3>
+                    <p class="text-sm mb-2"><strong>Shop Name:</strong> <span id="sysShopName">-</span></p>
+                    <p class="text-sm mb-2"><strong>Email:</strong> <span id="sysEmail">-</span></p>
+                    <p class="text-sm mb-2"><strong>Phone:</strong> <span id="sysPhone">-</span></p>
+                    <p class="text-sm mb-2"><strong>Location:</strong> <span id="sysLocation">-</span></p>
+                    <p class="text-sm mb-2"><strong>System ID Hash:</strong> <span id="sysHash" class="text-xs text-gray-500 break-all">-</span></p>
+                </div>
+                <div class="glass-card">
+                    <h3 class="font-bold mb-4">Security Control</h3>
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-400 mb-1">Security Status</label>
+                        <div id="secStatus" class="font-bold text-red-400">Loading...</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-400 mb-1">Change Security PIN</label>
+                        <input type="number" id="newPinInput" placeholder="Enter 4-digit PIN" class="w-full p-2 rounded bg-[#0d1b2a] border border-gray-600 text-white mb-2">
+                        <button onclick="changePin()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm w-full">Update PIN Remotely</button>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Locked Pages</label>
+                        <div id="lockedPagesList" class="text-sm text-gray-300"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
