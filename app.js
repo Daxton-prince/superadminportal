@@ -322,4 +322,41 @@ window.updateCharts = function() {
         options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#2a3e5c' } }, x: { grid: { display: false } } } }
     });
 
-    const bestCtx = document
+    const bestCtx = document.getElementById('bestSellingChart').getContext('2d');
+    const productCount = {};
+    allSales.forEach(s => { if (s.items) s.items.forEach(i => { productCount[i.name] = (productCount[i.name] || 0) + Number(i.qty); }); });
+    const topProducts = Object.entries(productCount).sort((a,b) => b[1] - a[1]).slice(0, 5);
+
+    if (bestSellingChartInstance) bestSellingChartInstance.destroy();
+    bestSellingChartInstance = new Chart(bestCtx, {
+        type: 'bar',
+        data: { labels: topProducts.map(t => t[0].length > 10 ? t[0].substring(0,10)+'...' : t[0]), datasets: [{ label: 'Units Sold', data: topProducts.map(t => t[1]), backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'] }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#2a3e5c' } }, x: { grid: { display: false } } } }
+    });
+};
+
+// 9. Historical Report
+window.generateReport = function() {
+    const dateStr = document.getElementById('reportDatePicker').value;
+    if (!dateStr) return;
+    const selectedDate = new Date(dateStr).toDateString();
+    const daySales = allSales.filter(s => new Date(s.timestamp).toDateString() === selectedDate && !s.revoked);
+    const dayExp = allExpenses.filter(e => new Date(e.timestamp).toDateString() === selectedDate);
+    const dayStock = allStockHistory.filter(h => new Date(h.timestamp).toDateString() === selectedDate);
+
+    document.getElementById('repSales').innerText = `KES ${daySales.reduce((s, x) => s + Number(x.total), 0).toFixed(2)}`;
+    document.getElementById('repExpenses').innerText = `KES ${dayExp.reduce((s, x) => s + Number(x.amount), 0).toFixed(2)}`;
+    document.getElementById('repProfit').innerText = `KES ${((daySales.reduce((s, x) => s + Number(x.total), 0) * 0.2) - dayExp.reduce((s, x) => s + Number(x.amount), 0)).toFixed(2)}`;
+    document.getElementById('repReceived').innerText = dayStock.reduce((s, x) => s + Number(x.addedStock), 0);
+    document.getElementById('reportResult').classList.remove('hidden');
+};
+
+// 10. Logout
+window.logout = function() {
+    if (refreshInterval) clearInterval(refreshInterval);
+    document.getElementById('dashboardScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginSystemId').value = '';
+    currentShopHash = "";
+};
