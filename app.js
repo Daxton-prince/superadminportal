@@ -71,11 +71,11 @@ window.login = async function() {
             
             await fetchAllData();
             if (refreshInterval) clearInterval(refreshInterval);
-            refreshInterval = setInterval(fetchAllData, 5000);
-            // 🚀 FORCE CHARTS TO RENDER ON INITIAL LOAD
+            refreshInterval = setInterval(fetchAllData, 5000); // Auto-refresh 5s
+            
             setTimeout(() => {
                 updateCharts();
-            }, 500); // Auto-refresh 5s
+            }, 500);
         } else {
             showError("Invalid System ID or Email.");
         }
@@ -102,9 +102,10 @@ window.switchTab = function(tabName, el) {
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 };
 
-// 4. Fetch All Data
+// 4. Fetch All Data (Cleaned up and fixed)
 async function fetchAllData() {
     if (!currentShopHash) return;
+    console.log("Fetching data for shop:", currentShopHash);
 
     try {
         // Sales
@@ -113,7 +114,13 @@ async function fetchAllData() {
 
         // Inventory
         const invSnap = await getDoc(doc(db, "inventory", currentShopHash));
-        allProducts = invSnap.exists() ? invSnap.data().products : [];
+        if (invSnap.exists()) {
+            console.log("✅ Inventory data found:", invSnap.data());
+            allProducts = invSnap.data().products || [];
+        } else {
+            console.log("❌ No inventory found for this shop hash");
+            allProducts = [];
+        }
 
         // Expenses
         const expSnap = await getDoc(doc(db, "expenses", currentShopHash));
@@ -258,7 +265,6 @@ function renderSecurity() {
         statusEl.className = "font-bold text-red-400";
     }
 
-    // Show locked pages
     const lockedEl = document.getElementById('lockedPagesList');
     if (currentSecurity.lockedNavs && currentSecurity.lockedNavs.length > 0) {
         lockedEl.innerText = currentSecurity.lockedNavs.join(', ');
@@ -273,7 +279,6 @@ window.changePin = async function() {
     if (!newPin || newPin.length < 4) return alert("PIN must be at least 4 digits");
 
     try {
-        // 1. Send command to POS
         const cmdRef = doc(db, "commands", currentShopHash);
         await setDoc(cmdRef, {
             action: "change_pin",
@@ -282,14 +287,13 @@ window.changePin = async function() {
             processed: false
         });
 
-        // 2. Update Security Settings DB immediately
         const secRef = doc(db, "security_settings", currentShopHash);
         await setDoc(secRef, {
             security: { ...currentSecurity, pin: newPin },
             lastUpdated: new Date().toISOString()
         }, { merge: true });
 
-        alert("Remote PIN updated! The POS will sync this within 5 seconds.");
+        alert("Remote PIN updated! The POS will sync this within 10 seconds.");
         document.getElementById('newPinInput').value = '';
     } catch (e) {
         alert("Error updating PIN: " + e.message);
@@ -354,10 +358,10 @@ window.generateReport = function() {
     document.getElementById('repReceived').innerText = dayStock.reduce((s, x) => s + Number(x.addedStock), 0);
     document.getElementById('reportResult').classList.remove('hidden');
 };
-// 11. Debt Modal Functions
+
+// 10. Debt Modal Functions
 window.openDebtModal = function() {
     const today = new Date().toDateString();
-    // Find all unpaid debt sales for today
     const debtSales = allSales.filter(s => s.isDebt && !s.revoked && new Date(s.timestamp).toDateString() === today);
     
     const tbody = document.getElementById('debtListBody');
@@ -383,23 +387,8 @@ window.openDebtModal = function() {
 window.closeDebtModal = function() {
     document.getElementById('debtModal').classList.add('hidden');
 };
-async function fetchAllData() {
-    if (!currentShopHash) return;
-    console.log("Fetching data for shop:", currentShopHash); // 👈 DEBUG
 
-    try {
-        // Inventory
-        const invSnap = await getDoc(doc(db, "inventory", currentShopHash));
-        if (invSnap.exists()) {
-            console.log("Inventory data found:", invSnap.data()); // 👈 DEBUG
-            allProducts = invSnap.data().products || [];
-        } else {
-            console.log("❌ No inventory found for this shop hash"); // 👈 DEBUG
-            allProducts = [];
-        }
-
-        // ... (rest of the code)
-// 10. Logout
+// 11. Logout
 window.logout = function() {
     if (refreshInterval) clearInterval(refreshInterval);
     document.getElementById('dashboardScreen').classList.add('hidden');
