@@ -129,10 +129,10 @@ async function fetchAllData() {
         // Stock History
         const histSnap = await getDoc(doc(db, "stock_history", currentShopHash));
         allStockHistory = histSnap.exists() ? histSnap.data().history : [];
-
         // Audit Logs
         const auditSnap = await getDoc(doc(db, "audit_logs", currentShopHash));
-        allAuditLogs = auditSnap.exists() ? auditSnap.data().logs : [];
+        // 👇 FIX: Extract the 'logs' array from the document
+        allAuditLogs = auditSnap.exists() ? (auditSnap.data().logs || []) : [];
 
         // Security Settings
         const secSnap = await getDoc(doc(db, "security_settings", currentShopHash));
@@ -257,7 +257,7 @@ function renderAuditLog() {
 
 function renderSecurity() {
     const statusEl = document.getElementById('secStatus');
-    if (currentSecurity.enabled) {
+    if (currentSecurity && currentSecurity.enabled) {
         statusEl.innerText = "ENABLED (PIN Locked)";
         statusEl.className = "font-bold text-green-400";
     } else {
@@ -265,14 +265,15 @@ function renderSecurity() {
         statusEl.className = "font-bold text-red-400";
     }
 
+    // Show locked pages
     const lockedEl = document.getElementById('lockedPagesList');
-    if (currentSecurity.lockedNavs && currentSecurity.lockedNavs.length > 0) {
+    // Read from 'lockedNavs' instead of just 'lockedNavs' to avoid errors
+    if (currentSecurity && currentSecurity.lockedNavs && currentSecurity.lockedNavs.length > 0) {
         lockedEl.innerText = currentSecurity.lockedNavs.join(', ');
     } else {
         lockedEl.innerText = "No pages locked";
     }
 }
-
 // 7. Remote PIN Change
 window.changePin = async function() {
     const newPin = document.getElementById('newPinInput').value.trim();
